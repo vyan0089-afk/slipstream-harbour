@@ -6,6 +6,11 @@
 <link rel="icon" href="data:,">
 <title>Slipstream Harbour — Tidebreak Circuit</title>
 <style>
+  /* Embedded fonts (OFL): Rajdhani (HUD), Orbitron (display), Share Tech Mono (numbers). */
+  @font-face { font-family: 'Rajdhani'; font-weight: 600; src: url('./fonts/rajdhani-600.woff2') format('woff2'); font-display: swap; }
+  @font-face { font-family: 'Rajdhani'; font-weight: 700; src: url('./fonts/rajdhani-700.woff2') format('woff2'); font-display: swap; }
+  @font-face { font-family: 'Orbitron'; font-weight: 700; src: url('./fonts/orbitron-700.woff2') format('woff2'); font-display: swap; }
+  @font-face { font-family: 'Share Tech Mono'; font-weight: 400; src: url('./fonts/sharetechmono-400.woff2') format('woff2'); font-display: swap; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: #171410; }
   #game { position: fixed; inset: 0; margin: auto; display: block; touch-action: none; }
   /* Read aloud, never shown: the status line screen readers announce. */
@@ -17,12 +22,16 @@
   .touch-controls button {
     width: 64px; height: 64px; border-radius: 50%;
     border: 2px solid #f2e6c8; background: rgba(24, 22, 18, 0.72);
-    color: #fff8ea; font: bold 15px system-ui, sans-serif; cursor: pointer;
+    color: #fff8ea; font: bold 15px Rajdhani, system-ui, sans-serif; cursor: pointer;
     user-select: none; -webkit-user-select: none; touch-action: none;
   }
   .touch-controls button:active { background: #ffb400; color: #171410; }
   #btn-boost { border-color: #ffb400; color: #ffb400; }
   #btn-gas { width: 76px; }
+  /* Hidden on fine-pointer (desktop) devices: the keyboard drives there, and
+     the buttons only cluttered the screenshots. NOTE: this must stay AFTER
+     the .touch-controls rules above — same specificity, later rule wins. */
+  @media (pointer: fine) { .touch-controls { display: none; } }
 </style>
 </head>
 <body>
