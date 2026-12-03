@@ -6,11 +6,15 @@ Race three rivals around the golden-hour Tidebreak Circuit, a harbour loop with 
 
 ## How to play
 
-- **Drive:** Arrow keys or WASD (Up = gas, Down = brake, Left/Right = steer). On-screen buttons work too: ◀ ▶ on the left, BRAKE / GAS / BOOST on the right.
+- **Drive:** Arrow keys or WASD (Up = gas, Down = brake, Left/Right = steer). On-screen buttons work too on touch devices (◀ ▶ on the left, BRAKE / GAS / BOOST on the right); they are hidden on desktop, where the keyboard drives.
 - **Boost:** SPACE, once the meter has charge. Earn charge by drafting (tucked behind a rival), clean corners (+8), or BOOST pads (+25).
 - **Pause:** P (also auto-pauses when the tab hides). **Mute:** M. **Restart:** R. **Menu:** Esc.
 - **Pick your car and cup** on the title screen with ←/→ (car) and ↑/↓ (cup), or click. Enter starts.
 - **Win:** finish 1st after 3 laps (4 in the Tidebreak Cup). 2nd/3rd is a podium, 4th is a loss. Lap times and your best lap are shown on the results screen and saved in the browser.
+
+## HUD (v2)
+
+Four zones, nothing else permanent: a position pill top-centre (POS + lap + time + best lap on one dark backing), a live minimap top-right (track outline, start line, boost pads, four car dots — also shown during the countdown), a speed + boost plate bottom-right (big monospace digits, boost bar that pulses when full and shows live "DRAFTING +22/s" feedback), and transient centre pops (position change ▲/▼, lap time vs best, auto-hide). Every HUD text has a black outline; all panel text measures WCAG AA (lowest pair 4.98:1, most above 8:1).
 
 ## Cars
 
@@ -41,11 +45,11 @@ Or: `npx serve game` / `python3 -m http.server --directory game`.
 
 ## Tech
 
-- Plain ES modules + Canvas 2D, no libraries, no assets, no network requests.
+- Plain ES modules + Canvas 2D, no libraries, no network requests. Fonts are embedded OFL WOFF2 files in `game/fonts/` (Rajdhani, Orbitron, Share Tech Mono) with their licence texts.
 - Sound is synthesised with WebAudio (engine hum, boost whoosh, scrape, chimes, fanfare).
 - Best lap / best finish are saved in `localStorage` (guarded with try/catch).
 - Source is split by job: `game/src/config.js` (tuning), `trackGeometry.js` (circuit), `carPhysics.js` (driving), `slipstreamBoost.js` (earned boost), `rivalDriver.js` (AI), `ghostLap.js` (best-lap ghost), `raceStandings.js` (laps/positions), `soundSynth.js`, `raceParticles.js`, `trackRenderer.js`, `hudRenderer.js`, `keyboardInput.js`, `raceWorld.js` (shared world), `shotStager.js` (screenshot scenes), `main.js` (wiring).
 
-[![make.fun](https://make.fun/badge/best-racing-game-20261202-2000.svg)](https://make.fun/bounty/best-racing-game-20261202-2000)
-[![rank](https://make.fun/badge/best-racing-game-20261202-2000/vyan0089-afk/slipstream-harbour/rank.svg)](https://make.fun/bounty/best-racing-game-20261202-2000)
-[![reward](https://make.fun/badge/best-racing-game-20261202-2000/vyan0089-afk/slipstream-harbour/reward.svg)](https://make.fun/bounty/best-racing-game-20261202-2000)
+[![make.fun · best-racing-game-20261202-2000](https://make.fun/badge/best-racing-game-20261202-2000.svg)](https://make.fun/bounty/best-racing-game-20261202-2000?utm_source=github&utm_medium=readme&utm_campaign=best-racing-game-20261202-2000)
+[![rank](https://make.fun/badge/best-racing-game-20261202-2000/vyan0089-afk/slipstream-harbour/rank.svg)](https://make.fun/bounty/best-racing-game-20261202-2000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-racing-game-20261202-2000)
+[![reward](https://make.fun/badge/best-racing-game-20261202-2000/vyan0089-afk/slipstream-harbour/reward.svg)](https://make.fun/bounty/best-racing-game-20261202-2000?utm_source=github&utm_medium=readme&utm_campaign=best-racing-game-20261202-2000)
