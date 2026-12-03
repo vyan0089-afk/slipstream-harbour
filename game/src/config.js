@@ -111,7 +111,16 @@ export const PALETTE = {
   playerTag: '#ffffff',
 };
 
-export const FONT = 'system-ui, -apple-system, "Segoe UI", sans-serif';
+/** Cup points, shown on the finish screen: 1st 10, 2nd 7, 3rd 5, 4th 3. */
+export const CUP_POINTS = { 1: 10, 2: 7, 3: 5, 4: 3 };
+
+/** v2 type system (embedded WOFF2 in game/fonts/, never a CDN):
+ *  Rajdhani = HUD + menus, Orbitron = display/titles, Share Tech Mono = numbers. */
+export const FONT_UI = 'Rajdhani, system-ui, -apple-system, "Segoe UI", sans-serif';
+export const FONT_DISPLAY = 'Orbitron, Rajdhani, system-ui, sans-serif';
+export const FONT_NUM = '"Share Tech Mono", ui-monospace, SFMono-Regular, monospace';
+
+export const FONT = FONT_UI;
 
 /** Where best results are kept between visits (this browser only). */
 export const BEST_KEY = 'slipstream-harbour.best.v1';

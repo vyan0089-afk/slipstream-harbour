@@ -4,7 +4,7 @@
 import { FIELD, STEP, BEST_KEY, SHOT_SEED } from './config.js';
 import { makeRaceWorld, stepRaceWorld } from './raceWorld.js';
 import { drawWorld } from './trackRenderer.js';
-import { drawTitleScreen, drawRaceHud, drawCountdown, drawPausedOverlay, drawResultsScreen, titleLayout } from './hudRenderer.js';
+import { drawTitleScreen, drawRaceHud, drawCountdown, drawPausedOverlay, drawResultsScreen, titleLayout, notifyPositionChange, notifyLapComplete } from './hudRenderer.js';
 import { makeKeyboardInput, attachKeyboardInput, readDriveInput, attachTouchButton } from './keyboardInput.js';
 import { makeSoundSynth, ensureAudio, updateEngineSound, soundEffects, toggleMute } from './soundSynth.js';
 import { drawParticles, shakeOffset } from './raceParticles.js';
@@ -35,6 +35,10 @@ function saveBest(best) {
 
 const input = makeKeyboardInput();
 const synth = makeSoundSynth();
+/** Touch (coarse-pointer) devices get the speed plate top-left, clear of the
+ *  on-screen buttons; desktop (fine pointer) gets it bottom-right, over the sea. */
+const isCoarse = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
+let lastPosition = 4; // player starts last on the grid; pops fire on change
 let best = loadBest();
 let carIndex = 0;
 let cupIndex = 1;
@@ -65,6 +69,7 @@ function startRace() {
   ensureAudio(synth);
   soundEffects.click(synth);
   world = makeRaceWorld(carIndex, cupIndex, (Date.now() % 100000) + 1);
+  lastPosition = world.race.playerPosition;
   screen = SCREEN_COUNTDOWN;
   countdownTime = 0;
   lastCountdownNumber = 4;
@@ -183,6 +188,15 @@ function stepGame(dt) {
   const player = world.cars[0];
   const events = stepRaceWorld(world, drive, dt, soundSink);
   updateEngineSound(synth, Math.min(1, Math.abs(player.speed) / player.def.topSpeed), player.boosting);
+  // v2 feedback wiring: position-change pops and lap-time pops (vs best).
+  if (events.lapComplete) {
+    const lapTime = world.race.lapTimes[world.race.lapTimes.length - 1];
+    notifyLapComplete(world.race.lapTimes.length, lapTime, world.ghost.bestLapTime, world.race.raceTime);
+  }
+  if (world.race.playerPosition !== lastPosition) {
+    notifyPositionChange(lastPosition, world.race.playerPosition, world.race.raceTime);
+    lastPosition = world.race.playerPosition;
+  }
   if (events.raceOver) {
     recordBestIfBetter();
     screen = SCREEN_RESULTS;
@@ -203,14 +217,14 @@ function render() {
   if (screen === SCREEN_TITLE) {
     drawTitleScreen(ctx, carIndex, cupIndex, best);
   } else if (screen === SCREEN_COUNTDOWN) {
-    drawRaceHud(ctx, world.race, world.cars[0], world.ghost, synth.muted, false);
+    drawRaceHud(ctx, world.race, world.cars[0], world.ghost, synth.muted, false, world.track, world.cars, isCoarse);
     const number = 3 - Math.floor(countdownTime);
     drawCountdown(ctx, countdownTime >= 3.0 ? 0 : number);
   } else if (screen === SCREEN_PLAY || screen === SCREEN_PAUSED) {
-    drawRaceHud(ctx, world.race, world.cars[0], world.ghost, synth.muted, screen === SCREEN_PAUSED);
+    drawRaceHud(ctx, world.race, world.cars[0], world.ghost, synth.muted, screen === SCREEN_PAUSED, world.track, world.cars, isCoarse);
     if (screen === SCREEN_PAUSED) drawPausedOverlay(ctx);
   } else if (screen === SCREEN_RESULTS) {
-    drawRaceHud(ctx, world.race, world.cars[0], world.ghost, synth.muted, false);
+    drawRaceHud(ctx, world.race, world.cars[0], world.ghost, synth.muted, false, world.track, world.cars, isCoarse);
     drawResultsScreen(ctx, world.race, world.cars, best, world.newBestLap);
   }
   const player = world.cars[0];
@@ -239,9 +253,23 @@ if (shotParam) {
   world = makeShotWorld();
   const staged = stageShot(shotParam, world);
   screen = staged.screen;
-  render();
-  window.__shotReady = true;
-  window.__shotScreen = screen;
+  // v2: wait for the embedded fonts before the single frame, or the shot
+  // would render in the fallback face. Live play draws every frame, so it
+  // picks the fonts up as soon as they arrive.
+  const renderShot = () => {
+    render();
+    window.__shotReady = true;
+    window.__shotScreen = screen;
+  };
+  if (document.fonts && document.fonts.load) {
+    Promise.all([
+      document.fonts.load('700 34px Orbitron'),
+      document.fonts.load('700 22px Rajdhani'),
+      document.fonts.load('400 17px "Share Tech Mono"'),
+    ]).catch(() => {}).finally(() => renderShot());
+  } else {
+    renderShot();
+  }
 } else {
   let lastTime = performance.now();
   let accumulator = 0;
